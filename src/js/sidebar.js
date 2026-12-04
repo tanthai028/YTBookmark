@@ -16,6 +16,8 @@ const ICON_TRASH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const ICON_X = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
 const ICON_CLEAR_ALL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h12"/><path d="M3 12h9"/><path d="M3 18h6"/><line x1="16" y1="14" x2="22" y2="20"/><line x1="22" y1="14" x2="16" y2="20"/></svg>`;
 const ICON_IMPORT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
+const ICON_LABELS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>`;
+const ICON_LABELS_OFF = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`;
 const ICON_BOOKMARK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`;
 const ICON_BOOKMARK_EMPTY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`;
 const ICON_EYE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
@@ -353,7 +355,26 @@ export function createSidebar() {
     }
   };
 
-  buttonsGroup.append(importBtn, clearAllBtn, undoBtn);
+  // Toggle the labels above the progress bar; pins stay visible
+  const labelsBtn = document.createElement("button");
+  labelsBtn.className = "labels-btn";
+  const updateLabelsBtn = () => {
+    const hidden = localStorage.getItem("yt-pins-hide-bar-labels") === "true";
+    labelsBtn.innerHTML = hidden ? ICON_LABELS_OFF : ICON_LABELS;
+    labelsBtn.title = hidden ? "Show Bar Labels" : "Hide Bar Labels";
+    labelsBtn.classList.toggle("off", hidden);
+  };
+  updateLabelsBtn();
+  labelsBtn.onclick = (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const hidden = localStorage.getItem("yt-pins-hide-bar-labels") === "true";
+    localStorage.setItem("yt-pins-hide-bar-labels", hidden ? "false" : "true");
+    updateLabelsBtn();
+    renderPins();
+  };
+
+  buttonsGroup.append(importBtn, labelsBtn, clearAllBtn, undoBtn);
   header.append(titleSection, buttonsGroup);
   sidebar.append(header, importPanel);
 
@@ -463,7 +484,7 @@ export function createSidebar() {
     if (currentSidebar) {
       currentSidebar.style.setProperty(
         "display",
-        isCurrentlyVisible ? "none" : "block",
+        isCurrentlyVisible ? "none" : "flex",
         "important",
       );
       if (!isCurrentlyVisible) flashSidebar(currentSidebar);

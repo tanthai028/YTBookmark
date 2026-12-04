@@ -6,8 +6,8 @@
   right: 20px;
   display: flex;
   flex-direction: column;
-  width: 268px;
-  min-width: 220px;
+  width: 300px;
+  min-width: 300px;
   max-width: 600px;
   min-height: 120px;
   max-height: 80vh;
@@ -306,7 +306,12 @@ $list-max-height: calc(4 * 44px + 4 * 3px + 16px);
   gap: 3px;
 }
 
-.import-btn {
+.labels-btn.off {
+  color: $color-undo-text;
+}
+
+.import-btn,
+.labels-btn {
   display: flex;
   align-items: center;
   justify-content: center;

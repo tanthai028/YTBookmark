@@ -16,6 +16,9 @@ export function renderPins() {
     const barWidth = bar.clientWidth;
     if (!barWidth) return;
 
+    // Several renders can be queued in one frame; clear again so pins don't stack
+    bar.querySelectorAll('.yt-pin, .ytp-pin-label').forEach(n => n.remove());
+
     const sortedBookmarks = [...bookmarks].sort((a, b) => a.time - b.time);
     const occupiedSpaces = [[]];
 
@@ -34,7 +37,7 @@ export function renderPins() {
       pin.dataset.pinId = `pin-${index}`;
       bar.appendChild(pin);
 
-      if (settings.showLabels) {
+      if (settings.showLabels && localStorage.getItem('yt-pins-hide-bar-labels') !== 'true') {
         const lbl = document.createElement('div');
         lbl.className = 'ytp-pin-label';
         lbl.textContent = bm.label;
