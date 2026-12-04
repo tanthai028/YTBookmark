@@ -50,11 +50,11 @@ export function renderSidebar() {
     countBadge.style.display = bookmarks.length ? "" : "none";
   }
 
-  // Show search only when there are more than 5 bookmarks
+  // Show search whenever there are bookmarks to filter
   const searchInput = stateManager.get("ui.searchInput");
   if (searchInput && searchInput.parentElement) {
     searchInput.parentElement.style.display =
-      bookmarks.length > 5 ? "" : "none";
+      bookmarks.length ? "" : "none";
   }
 
   try {
@@ -78,7 +78,12 @@ export function renderSidebar() {
     const sorted = bookmarks
       .map((bm, i) => ({ bm, index: i }))
       .sort((a, b) => a.bm.time - b.bm.time)
-      .filter(({ bm }) => !query || bm.label.toLowerCase().includes(query));
+      .filter(
+        ({ bm }) =>
+          !query ||
+          bm.label.toLowerCase().includes(query) ||
+          formatTime(bm.time).includes(query),
+      );
 
     if (!sorted.length) {
       const ph = document.createElement("div");
@@ -212,6 +217,28 @@ export function createSidebar() {
       console.error("Error loading saved position:", e);
     }
   }
+
+  // Restore the size the user dragged the sidebar to (shared across videos).
+  // Once resized, the list fills the sidebar instead of its default 4-row cap.
+  const savedSize = localStorage.getItem("yt-pins-size");
+  if (savedSize) {
+    try {
+      const size = JSON.parse(savedSize);
+      sidebar.style.width = size.width;
+      sidebar.style.height = size.height;
+      sidebar.classList.add("resized");
+    } catch (e) {
+      console.error("Error loading saved size:", e);
+    }
+  }
+  new ResizeObserver(() => {
+    if (!sidebar.style.height) return;
+    sidebar.classList.add("resized");
+    localStorage.setItem(
+      "yt-pins-size",
+      JSON.stringify({ width: sidebar.style.width, height: sidebar.style.height }),
+    );
+  }).observe(sidebar);
 
   const isVisible = localStorage.getItem("yt-pins-visibility") !== "hidden";
   if (!isVisible) {

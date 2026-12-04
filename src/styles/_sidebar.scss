@@ -4,8 +4,15 @@
   position: fixed;
   top: 80px;
   right: 20px;
+  display: flex;
+  flex-direction: column;
   width: 268px;
+  min-width: 220px;
+  max-width: 600px;
+  min-height: 120px;
+  max-height: 80vh;
   overflow: hidden;
+  resize: both;
   color: $color-text;
   font-family:
     "Inter",
@@ -31,6 +38,11 @@
   &:hover {
     opacity: 1 !important;
     transition: opacity 0.24s !important;
+  }
+
+  // After a manual resize, the list fills the sidebar's height
+  &.resized .yt-pins-list {
+    max-height: none;
   }
 }
 
@@ -91,6 +103,8 @@
 $list-max-height: calc(4 * 44px + 4 * 3px + 16px);
 
 .yt-pins-list {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 8px;
   display: flex;
   flex-direction: column;
@@ -439,4 +453,11 @@ $list-max-height: calc(4 * 44px + 4 * 3px + 16px);
     opacity: 0.3;
     cursor: default;
   }
+}
+
+// Only the list shrinks when the sidebar is resized
+.yt-pins-header,
+.yt-pins-search,
+.yt-pins-import {
+  flex-shrink: 0;
 }

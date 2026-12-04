@@ -71,7 +71,7 @@ function initAll() {
           const shouldShow = isPlayerVisible && userWantsVisible;
 
           if (sidebar) {
-            sidebar.style.setProperty('display', shouldShow ? 'block' : 'none', 'important');
+            sidebar.style.setProperty('display', shouldShow ? 'flex' : 'none', 'important');
           }
           if (bar) {
             bar.querySelectorAll('.ytp-pin-label').forEach(label => {
