@@ -1,7 +1,30 @@
 import { stateManager } from './state.js';
-import { getVideoId } from './utils.js';
+import { getVideoId, parseTimestampList } from './utils.js';
 import { renderPins } from './pins.js';
 import { renderSidebar } from './sidebar.js';
+import { updateUndoButton } from './bookmarks.js';
+
+// Add bookmarks from pasted "1:23:45 Label" lines. Times already bookmarked
+// (to the second) are skipped. Undo restores the list from before the import.
+// Returns the number of bookmarks added.
+export function importTimestampText(text) {
+  const bookmarks = stateManager.get('bookmarks') || [];
+  const existing = new Set(bookmarks.map(bm => Math.floor(bm.time)));
+  const added = parseTimestampList(text).filter(({ time }) => {
+    if (existing.has(time)) return false;
+    existing.add(time);
+    return true;
+  });
+  if (!added.length) return 0;
+
+  stateManager.set('lastDeleted', { bookmarks: [...bookmarks], type: 'import' });
+  stateManager.set('bookmarks', [...bookmarks, ...added]);
+  stateManager.saveBookmarks();
+  renderPins();
+  renderSidebar();
+  updateUndoButton();
+  return added.length;
+}
 
 export function exportBookmarks() {
   const vidId = getVideoId();

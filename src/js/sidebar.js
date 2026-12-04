@@ -10,10 +10,12 @@ import {
   deleteBookmark,
   undoDelete,
 } from "./bookmarks.js";
+import { importTimestampText } from "./import-export.js";
 
 const ICON_TRASH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>`;
 const ICON_X = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
 const ICON_CLEAR_ALL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h12"/><path d="M3 12h9"/><path d="M3 18h6"/><line x1="16" y1="14" x2="22" y2="20"/><line x1="22" y1="14" x2="16" y2="20"/></svg>`;
+const ICON_IMPORT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`;
 const ICON_BOOKMARK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`;
 const ICON_BOOKMARK_EMPTY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`;
 const ICON_EYE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
@@ -266,9 +268,67 @@ export function createSidebar() {
     undoDelete();
   };
 
-  buttonsGroup.append(clearAllBtn, undoBtn);
+  // Paste panel for importing "1:23:45 Label" timestamp lists
+  const importPanel = document.createElement("div");
+  importPanel.className = "yt-pins-import";
+  importPanel.style.display = "none";
+  importPanel.addEventListener("click", (ev) => ev.stopPropagation());
+
+  const importText = document.createElement("textarea");
+  importText.className = "import-textarea";
+  importText.placeholder = "Paste timestamps, one per line:\n0:00 Intro\n1:04:01 Next part";
+  importText.spellcheck = false;
+
+  const importStatus = document.createElement("span");
+  importStatus.className = "import-status";
+
+  const importCancel = document.createElement("button");
+  importCancel.className = "import-cancel-btn";
+  importCancel.textContent = "Cancel";
+
+  const importConfirm = document.createElement("button");
+  importConfirm.className = "import-confirm-btn";
+  importConfirm.textContent = "Import";
+
+  const importActions = document.createElement("div");
+  importActions.className = "import-actions";
+  importActions.append(importStatus, importCancel, importConfirm);
+  importPanel.append(importText, importActions);
+
+  const closeImportPanel = () => {
+    importPanel.style.display = "none";
+    importText.value = "";
+    importStatus.textContent = "";
+  };
+  importCancel.onclick = closeImportPanel;
+  importConfirm.onclick = () => {
+    const added = importTimestampText(importText.value);
+    if (added) closeImportPanel();
+    else importStatus.textContent = "No new timestamps found";
+  };
+  importText.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") closeImportPanel();
+    if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) importConfirm.click();
+  });
+
+  const importBtn = document.createElement("button");
+  importBtn.innerHTML = ICON_IMPORT;
+  importBtn.className = "import-btn";
+  importBtn.title = "Import Timestamps";
+  importBtn.onclick = (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    if (importPanel.style.display === "none") {
+      importPanel.style.display = "";
+      importText.focus();
+    } else {
+      closeImportPanel();
+    }
+  };
+
+  buttonsGroup.append(importBtn, clearAllBtn, undoBtn);
   header.append(titleSection, buttonsGroup);
-  sidebar.appendChild(header);
+  sidebar.append(header, importPanel);
 
   const searchContainer = document.createElement("div");
   searchContainer.className = "yt-pins-search";

@@ -56,7 +56,7 @@ export function undoDelete() {
   const lastDeleted = stateManager.get('lastDeleted');
   if (!lastDeleted) return;
 
-  if (lastDeleted.type === 'clear-all') {
+  if (lastDeleted.type === 'clear-all' || lastDeleted.type === 'import') {
     stateManager.set('bookmarks', [...lastDeleted.bookmarks]);
   } else {
     const bookmarks = stateManager.get('bookmarks') || [];

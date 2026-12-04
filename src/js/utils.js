@@ -19,6 +19,20 @@ export function parseTime(str) {
   return null;
 }
 
+// Parse a pasted list of "1:23:45 Label" lines (YouTube chapter / comment format).
+// Lines without a leading timestamp are skipped.
+export function parseTimestampList(text) {
+  const entries = [];
+  for (const line of text.split(/\r?\n/)) {
+    const match = line.match(/^\s*[\[(]?((?:\d+:)?\d{1,2}:\d{2})[\])]?\s*(?:[-–—|:]\s*)?(.*)$/);
+    if (!match) continue;
+    const time = parseTime(match[1]);
+    if (time === null) continue;
+    entries.push({ time, label: match[2].trim() || 'Bookmark' });
+  }
+  return entries;
+}
+
 export function getVideoId() {
   return new URLSearchParams(location.search).get('v');
 }
