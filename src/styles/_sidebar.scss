@@ -27,7 +27,7 @@
   background: $color-sidebar-bg !important;
   backdrop-filter: blur(24px) saturate(1.4) !important;
   -webkit-backdrop-filter: blur(24px) saturate(1.4) !important;
-  transition: opacity 0.8s 2s !important;
+  transition: opacity 0.4s 0.5s !important;
   opacity: 0.45 !important;
 
   &.just-shown {
